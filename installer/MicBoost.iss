@@ -50,23 +50,9 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}
 
 [Code]
 function IsVBCableInstalled(): Boolean;
-var
-  Paths: array of string;
-  I: Integer;
 begin
-  Result := False;
-  SetArrayLength(Paths, 3);
-  Paths[0] := ExpandConstant('{sys64}\drivers\vbaudio_cable64.sys');
-  Paths[1] := ExpandConstant('{pf}\VB-CABLE\VBCABLE_ControlPanel.exe');
-  Paths[2] := ExpandConstant('{pf64}\VB-CABLE\VBCABLE_ControlPanel.exe');
-  for I := 0 to Length(Paths) - 1 do
-  begin
-    if FileExists(Paths[I]) then
-    begin
-      Result := True;
-      Exit;
-    end;
-  end;
+  // VB-CABLE registers this uninstall key; no path constants needed.
+  Result := RegKeyExists(HKEY_LOCAL_MACHINE, 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\VB:VBCABLE {87459874-1236-4469}');
 end;
 
 function NeedsVBCable(): Boolean;
@@ -74,9 +60,14 @@ begin
   Result := not IsVBCableInstalled();
 end;
 
+function WasVBCableInstalled(): Boolean;
+begin
+  Result := WizardIsTaskSelected('installvbcable') and NeedsVBCable;
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
-  if (CurStep = ssPostInstall) and WizardIsTaskSelected('installvbcable') and NeedsVBCable then
+  if (CurStep = ssPostInstall) and WasVBCableInstalled then
   begin
     MsgBox('MicBoost 已安装 VB-CABLE 虚拟音频驱动。' + #13#10 + #13#10 +
       'VB-CABLE 由 VB-Audio Software（V. Burel / JS-Loezic）开发，属于 donationware（捐赠软件）。' + #13#10 +
