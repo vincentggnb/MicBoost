@@ -2,7 +2,7 @@
 ; Build from project root: run tools/build.bat
 
 #define MyAppName "MicBoost"
-#define MyAppVersion "1.4.0"
+#define MyAppVersion "1.4.1"
 #define MyAppPublisher "vincentggnb & WorkBuddy"
 #define MyAppExeName "MicBoost.exe"
 #define VBCableSetup "VBCABLE_Setup_x64.exe"

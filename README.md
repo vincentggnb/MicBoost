@@ -70,7 +70,7 @@ tools\build.bat
 dotnet publish src/MicBoost/MicBoost.csproj -c Release -r win-x64 --self-contained true -o output/publish
 ```
 
-GitHub Actions 会在 push 时自动验证构建；推送 `v*` 标签（如 `v1.4.0`）时自动编译安装包并发布到 Release。
+GitHub Actions 会在 push 时自动验证构建；推送 `v*` 标签（如 `v1.4.1`）时自动编译安装包并发布到 Release。
 
 ## 项目结构
 
@@ -120,4 +120,4 @@ GitHub Actions 会在 push 时自动验证构建；推送 `v*` 标签（如 `v1.
 
 ## 版本
 
-1.4.0（安装包内置 VB-CABLE 虚拟音频驱动，首次安装自动配置；完整第三方声明）
+1.4.1（修复安装包运行时常量错误；安装包内置 VB-CABLE 虚拟音频驱动，首次安装自动配置；完整第三方声明）
