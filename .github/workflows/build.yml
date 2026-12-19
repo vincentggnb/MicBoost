@@ -43,7 +43,7 @@ jobs:
           $iss = "installer/MicBoost.iss"
           $text = Get-Content $iss -Raw
           $text = $text -replace '(#define MyAppVersion ")[^"]+(")', "`${1}$ver`${2}"
-          Set-Content $iss $text -NoNewline
+          Set-Content $iss $text -NoNewline -Encoding UTF8
           Write-Host "Version set to $ver"
 
       - name: Compile installer
