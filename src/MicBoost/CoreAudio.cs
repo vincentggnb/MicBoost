@@ -41,6 +41,32 @@ internal static class CoreAudio
         return result;
     }
 
+    /// <summary>Finds a real (non-virtual) active render device, preferring the current default.</summary>
+    public static VirtualOutput? FindRealRenderDevice()
+    {
+        using var enumerator = new MMDeviceEnumerator();
+        var devices = enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active);
+        MMDevice? fallback = null;
+        for (int i = 0; i < devices.Count; i++)
+        {
+            var d = devices[i];
+            string name = d.FriendlyName ?? string.Empty;
+            if (name.Contains("CABLE", StringComparison.OrdinalIgnoreCase)
+                || name.Contains("Virtual Cable", StringComparison.OrdinalIgnoreCase)
+                || name.Contains("VB-Audio", StringComparison.OrdinalIgnoreCase)
+                || name.Contains("Virtual Audio", StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (fallback == null) fallback = d;
+            try
+            {
+                var def = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
+                if (def != null && def.ID == d.ID) return new VirtualOutput(d.ID, name);
+            }
+            catch { }
+        }
+        return fallback != null ? new VirtualOutput(fallback.ID, fallback.FriendlyName ?? "扬声器") : null;
+    }
+
     public static bool IsVirtualCapture(string name) =>
         name.Contains("CABLE Output", StringComparison.OrdinalIgnoreCase)
         || name.Contains("Virtual Cable", StringComparison.OrdinalIgnoreCase)

@@ -53,6 +53,7 @@ internal sealed class MainForm : Form
     private bool _exitRequested;
     private double _currentGainDb;
     private Dictionary<int, string>? _savedDefaults;
+    private DefaultDeviceSwitcher.Snapshot? _savedRenderDefaults;
     private bool _defaultSwitched;
 
     public MainForm()
@@ -379,8 +380,17 @@ internal sealed class MainForm : Form
         }
         try
         {
-            if (!_defaultSwitched) _savedDefaults = DefaultDeviceSwitcher.CaptureDefaults();
+            if (!_defaultSwitched)
+            {
+                // Snapshot BOTH capture and render defaults. Windows may link the two
+                // for the same ERole, so we can restore the speakers if they change.
+                _savedDefaults = DefaultDeviceSwitcher.CaptureDefaults();
+                _savedRenderDefaults = DefaultDeviceSwitcher.GetDefaults(NAudio.CoreAudioApi.DataFlow.Render);
+            }
             bool ok = DefaultDeviceSwitcher.SetDefaultCapture(virtualMic.Id);
+            // VB-CABLE's driver installer may point some render roles (eCommunications)
+            // at "CABLE Input". Repair those so the user's speakers stay the default.
+            RepairSpeakerDefaults();
             _defaultSwitched = ok;
             if (!ok) SetStatus("前级已启动，但自动切换默认麦克风失败，请在系统声音设置里手动选择。", true);
         }
@@ -388,6 +398,33 @@ internal sealed class MainForm : Form
         {
             SetStatus("自动切换默认麦克风失败：" + ex.Message, true);
         }
+    }
+
+    /// <summary>
+    /// Ensures the system's default speakers are a real render device, not the virtual
+    /// cable. VB-CABLE's installer can point eCommunications at "CABLE Input"; that makes
+    /// it look like the speakers were swapped when the mic is switched.
+    /// </summary>
+    private void RepairSpeakerDefaults()
+    {
+        try
+        {
+            var realSpeaker = CoreAudio.FindRealRenderDevice();
+            if (realSpeaker == null) return;
+            using var enumerator = new NAudio.CoreAudioApi.MMDeviceEnumerator();
+            foreach (int role in new[] { 0, 1, 2 })
+            {
+                try
+                {
+                    var current = enumerator.GetDefaultAudioEndpoint(NAudio.CoreAudioApi.DataFlow.Render, (NAudio.CoreAudioApi.Role)role);
+                    if (current != null && !CoreAudio.IsVirtualCapture(current.FriendlyName ?? string.Empty))
+                        continue; // already a real speaker for this role
+                }
+                catch { }
+                DefaultDeviceSwitcher.SetRenderRole(realSpeaker.Value.Id, role);
+            }
+        }
+        catch { }
     }
 
     /// <summary>Restores the default capture device that was active before the preamp started.</summary>
@@ -398,6 +435,7 @@ internal sealed class MainForm : Form
         {
             DefaultDeviceSwitcher.RestoreCaptureDefaults(_savedDefaults);
             _defaultSwitched = false;
+            _savedRenderDefaults = null;
         }
         catch { }
     }

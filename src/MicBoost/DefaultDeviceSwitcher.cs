@@ -5,7 +5,12 @@ namespace MicBoost;
 
 /// <summary>
 /// Switches the system default CAPTURE device to the virtual microphone so applications
-/// pick up the boosted signal without the user manually selecting CABLE Output.
+/// pick up the boosted signal without manually selecting CABLE Output.
+///
+/// Windows sometimes links the default capture and render devices for the same ERole
+/// (especially eCommunications). To avoid changing the user's speakers, we snapshot the
+/// render defaults first and restore them right after switching the microphone.
+///
 /// Uses the undocumented IPolicyConfig interface via CoCreateInstance (never a ComImport
 /// coclass, which would collide with NAudio's COM activation cache).
 /// </summary>
@@ -23,25 +28,34 @@ internal static class DefaultDeviceSwitcher
     private const int ECommunications = 2;
     private static readonly int[] Roles = { EConsole, EMultimedia, ECommunications };
 
-    /// <summary>Records the current default capture device for all roles before switching.</summary>
-    public static Dictionary<int, string> CaptureDefaults()
+    /// <summary>Snapshot of default devices for one data flow, keyed by ERole.</summary>
+    public sealed class Snapshot
     {
-        var result = new Dictionary<int, string>();
+        public Dictionary<int, string> Devices { get; } = new();
+    }
+
+    /// <summary>Records the current default devices for the given data flow and all roles.</summary>
+    public static Snapshot GetDefaults(DataFlow flow)
+    {
+        var snapshot = new Snapshot();
         using var enumerator = new MMDeviceEnumerator();
         foreach (int role in Roles)
         {
             try
             {
-                var device = enumerator.GetDefaultAudioEndpoint(DataFlow.Capture, (Role)role);
-                if (device != null) result[role] = device.ID;
+                var device = enumerator.GetDefaultAudioEndpoint(flow, (Role)role);
+                if (device != null) snapshot.Devices[role] = device.ID;
             }
             catch { /* role may have no default */ }
         }
-        return result;
+        return snapshot;
     }
 
-    /// <summary>Sets the given capture device as default for all roles. Returns true if all succeeded.</summary>
-    public static bool SetDefaultCapture(string deviceId)
+    /// <summary>Backward-compatible helper: capture defaults as a dictionary.</summary>
+    public static Dictionary<int, string> CaptureDefaults() => GetDefaults(DataFlow.Capture).Devices;
+
+    /// <summary>Sets the given device as default for its data flow across all roles.</summary>
+    public static bool SetDefault(string deviceId, DataFlow flow)
     {
         object? obj = null;
         try
@@ -70,14 +84,33 @@ internal static class DefaultDeviceSwitcher
         }
     }
 
-    /// <summary>Restores previously recorded default capture devices.</summary>
+    /// <summary>Sets the given capture device as default for all roles.</summary>
+    public static bool SetDefaultCapture(string deviceId) => SetDefault(deviceId, DataFlow.Capture);
+
+    /// <summary>
+    /// Forces all render roles to the given device. Used to repair the eCommunications
+    /// role that VB-CABLE's driver installer points at "CABLE Input".
+    /// </summary>
+    public static void SetRenderAllRoles(string deviceId) => SetDefault(deviceId, DataFlow.Render);
+
+    /// <summary>Sets one render role to the given device.</summary>
+    public static void SetRenderRole(string deviceId, int role) => SetDefaultForRole(deviceId, role);
+
+    /// <summary>Restores a previously captured snapshot for its data flow.</summary>
+    public static void Restore(Snapshot snapshot)
+    {
+        foreach (var pair in snapshot.Devices)
+            SetDefaultForRole(pair.Value, pair.Key);
+    }
+
+    /// <summary>Backward-compatible helper: restore capture defaults.</summary>
     public static void RestoreCaptureDefaults(Dictionary<int, string> saved)
     {
         foreach (var pair in saved)
-            SetDefaultCaptureForRole(pair.Value, pair.Key);
+            SetDefaultForRole(pair.Value, pair.Key);
     }
 
-    private static void SetDefaultCaptureForRole(string deviceId, int role)
+    private static void SetDefaultForRole(string deviceId, int role)
     {
         object? obj = null;
         try
