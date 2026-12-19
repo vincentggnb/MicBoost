@@ -1,0 +1,67 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore src/MicBoost/MicBoost.csproj
+
+      - name: Publish (self-contained, single file)
+        run: dotnet publish src/MicBoost/MicBoost.csproj -c Release -r win-x64 --self-contained true -o output/publish --no-restore
+
+      - name: Install Inno Setup compiler
+        run: |
+          dotnet new classlib -n IsTool -o .build/isstool -f net8.0 --force --no-restore
+          dotnet add .build/isstool/IsTool.csproj package Tools.InnoSetup --version 7.1.1
+
+      - name: Set version from tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $ver = "${{ github.ref_name }}".TrimStart('v')
+          $iss = "installer/MicBoost.iss"
+          $text = Get-Content $iss -Raw
+          $text = $text -replace '(#define MyAppVersion ")[^"]+(")', "`${1}$ver`${2}"
+          Set-Content $iss $text -NoNewline
+          Write-Host "Version set to $ver"
+
+      - name: Compile installer
+        shell: pwsh
+        run: |
+          $iscc = "$env:USERPROFILE\.nuget\packages\tools.innosetup\7.1.1\tools\ISCC.exe"
+          & $iscc "installer/MicBoost.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MicBoost-Setup
+          path: MicBoost-Setup.exe
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: MicBoost-Setup.exe
+          generate_release_notes: true

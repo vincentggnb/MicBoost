@@ -1,0 +1,28 @@
+# Build outputs
+bin/
+obj/
+output/
+*.exe
+*.dll
+*.pdb
+
+# Local build/tool caches
+.build/
+.vs/
+.vscode/
+*.user
+*.suo
+
+# WorkBuddy working data
+.workbuddy/
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Logs
+*.log
+
+# WorkBuddy authoring artifacts
+*.miora
