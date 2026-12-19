@@ -1,6 +1,6 @@
 # MicBoost
 
-[![Build & Release](https://github.com/vincentggnb/MicBoost/actions/workflows/build.yml/badge.svg)](https://github.com/vincentggnb/MicBoost/actions/workflows/build.yml)
+[![Build & Release](https://github.com/vincentgtbnb/MicBoost/actions/workflows/build.yml/badge.svg)](https://github.com/vincentgtbnb/MicBoost/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%2F11-blue.svg)](https://www.microsoft.com/windows)
 
@@ -35,7 +35,7 @@
 
 ### 下载安装包（推荐）
 
-前往 [Releases](https://github.com/vincentggnb/MicBoost/releases) 下载最新的 `MicBoost-Setup.exe`，双击安装。安装向导为简体中文，可选择安装路径、是否创建桌面快捷方式，并自带卸载器。
+前往 [Releases](https://github.com/vincentgtbnb/MicBoost/releases) 下载最新的 `MicBoost-Setup.exe`，双击安装。安装向导为简体中文，可选择安装路径、是否创建桌面快捷方式，并自带卸载器。
 
 ### 前提条件
 
