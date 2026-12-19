@@ -37,11 +37,15 @@
 
 前往 [Releases](https://github.com/vincentggnb/MicBoost/releases) 下载最新的 `MicBoost-Setup.exe`，双击安装。安装向导为简体中文，可选择安装路径、是否创建桌面快捷方式，并自带卸载器。
 
-### 前提条件
+### 前提条件：VB-CABLE 虚拟音频驱动
 
-需要安装 **VB-Audio Virtual Cable**（免费，用于虚拟麦克风）：<https://www.vb-audio.com/Cable/>
+MicBoost 的软件前级依赖 VB-CABLE 虚拟音频设备。
 
-安装后如果录制设备列表里出现 `CABLE Output (VB-Audio Virtual Cable)`，说明已就绪。
+- **安装包已内置**：`MicBoost-Setup.exe` 首次安装时会**自动安装 VB-CABLE 驱动**（安装向导中可取消）。驱动安装后需要重启电脑才能生效。
+- 安装过程中 Windows 可能弹出"是否安装此设备软件"的系统提示，请选择"安装"——这是 Windows 的安全机制，无法由安装包跳过。
+- 安装完成后，录制设备列表里出现 `CABLE Output (VB-Audio Virtual Cable)` 即表示就绪。
+
+VB-CABLE 由 VB-Audio Software 开发，属于 donationware（捐赠软件），本安装包按官方条款原样附带并标注出处，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。官网：<https://www.vb-cable.com/>
 
 ## 使用方法
 
@@ -66,7 +70,7 @@ tools\build.bat
 dotnet publish src/MicBoost/MicBoost.csproj -c Release -r win-x64 --self-contained true -o output/publish
 ```
 
-GitHub Actions 会在 push 时自动验证构建；推送 `v*` 标签（如 `v1.3.0`）时自动编译安装包并发布到 Release。
+GitHub Actions 会在 push 时自动验证构建；推送 `v*` 标签（如 `v1.4.0`）时自动编译安装包并发布到 Release。
 
 ## 项目结构
 
@@ -77,7 +81,9 @@ GitHub Actions 会在 push 时自动验证构建；推送 `v*` 标签（如 `v1.
 | `DefaultDeviceSwitcher.cs` | 通过 IPolicyConfig 切换 / 恢复系统默认麦克风 |
 | `LevelMeter.cs` | 自绘实时电平表 |
 | `HotkeyCaptureDialog.cs` | 支持单键的热键绑定对话框 |
-| `installer/MicBoost.iss` | Inno Setup 安装包脚本 |
+| `installer/MicBoost.iss` | Inno Setup 安装包脚本（含 VB-CABLE 静默安装集成） |
+| `vendor/vbcable/` | VB-CABLE 原始驱动包（AS IS 分发，见 THIRD_PARTY_NOTICES.md） |
+| `THIRD_PARTY_NOTICES.md` | 第三方软件声明与出处 |
 | `tools/build.bat` | 一键构建脚本 |
 | `.github/workflows/build.yml` | CI 构建与自动发布 |
 | `docs/screenshot.png` | 界面截图 |
@@ -111,3 +117,7 @@ GitHub Actions 会在 push 时自动验证构建；推送 `v*` 标签（如 `v1.
 ## 许可证
 
 [MIT License](LICENSE) © 2026 vincentggnb & WorkBuddy
+
+## 版本
+
+1.4.0（安装包内置 VB-CABLE 虚拟音频驱动，首次安装自动配置；完整第三方声明）

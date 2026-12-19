@@ -6,6 +6,9 @@ output/
 *.dll
 *.pdb
 
+# Vendor: VB-CABLE driver package (redistributed AS IS per VB-Audio terms)
+!vendor/vbcable/**
+
 # Local build/tool caches
 .build/
 .vs/
