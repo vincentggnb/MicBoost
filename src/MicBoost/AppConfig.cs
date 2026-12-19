@@ -12,6 +12,7 @@ internal sealed class AppConfig
     public double GainDb { get; set; } = 10;
     public bool PreampRunning { get; set; } = true;
     public bool AutoSwitchDefaultMic { get; set; } = true;
+    public bool FirstRunNoticeShown { get; set; }
 
     private static string ConfigPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),

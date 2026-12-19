@@ -195,6 +195,20 @@ internal sealed class MainForm : Form
         _gainInput.Text = "20";
         UpdateGainDisplay();
         _meterTimer.Start();
+
+        Shown += (_, _) => ShowFirstRunNotice();
+    }
+
+    /// <summary>One-time notice on first launch: reboot may be needed for the virtual driver.</summary>
+    private void ShowFirstRunNotice()
+    {
+        if (_config.FirstRunNoticeShown) return;
+        _config.FirstRunNoticeShown = true;
+        _config.Save();
+        MessageBox.Show(this,
+            "欢迎使用 MicBoost！\n\n如果设置后没有效果，请重启电脑后再次运行本程序。\n" +
+            "（首次安装虚拟音频驱动后，通常需要重启才能生效）",
+            "MicBoost", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private Panel MakeCard(string title, int y)
