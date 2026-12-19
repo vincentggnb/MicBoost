@@ -2,7 +2,7 @@
 ; Build from project root: run tools/build.bat
 
 #define MyAppName "MicBoost"
-#define MyAppVersion "1.4.1"
+#define MyAppVersion "1.4.2"
 #define MyAppPublisher "vincentggnb & WorkBuddy"
 #define MyAppExeName "MicBoost.exe"
 #define VBCableSetup "VBCABLE_Setup_x64.exe"
@@ -26,7 +26,6 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName} {#MyAppVersion}
-RestartIfNeededByRun=no
 
 [Languages]
 Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
@@ -65,15 +64,28 @@ begin
   Result := WizardIsTaskSelected('installvbcable') and NeedsVBCable;
 end;
 
+var
+  WantRestart: Boolean;
+
 procedure CurStepChanged(CurStep: TSetupStep);
+var
+  ResultCode: Integer;
 begin
   if (CurStep = ssPostInstall) and WasVBCableInstalled then
   begin
-    MsgBox('MicBoost 已安装 VB-CABLE 虚拟音频驱动。' + #13#10 + #13#10 +
+    if MsgBox('MicBoost 及 VB-CABLE 虚拟音频驱动安装完成。' + #13#10 + #13#10 +
       'VB-CABLE 由 VB-Audio Software（V. Burel / JS-Loezic）开发，属于 donationware（捐赠软件）。' + #13#10 +
-      '出处：www.vb-cable.com' + #13#10 + #13#10 +
-      '驱动安装后需要重启电脑才能生效。请在方便时重启，然后运行 MicBoost。' + #13#10 + #13#10 +
-      '如觉得 VB-CABLE 有用，欢迎到 www.vb-audio.com 捐赠支持。',
-      mbInformation, MB_OK);
+      '出处：www.vb-cable.com' + #13#10 +
+      '如觉得有用，欢迎到 www.vb-audio.com 捐赠支持。' + #13#10 + #13#10 +
+      'VB-CABLE 驱动需要重启电脑才能生效。' + #13#10 + #13#10 +
+      '是否立即重启电脑？' + #13#10 +
+      '选"是"立即重启；选"否"稍后手动重启（重启前 MicBoost 可能无法正常工作）。',
+      mbConfirmation, MB_YESNO) = IDYES then
+      WantRestart := True;
+  end
+  else if (CurStep = ssDone) and WantRestart then
+  begin
+    // 安装向导已完全结束，此时重启更安全
+    Exec('shutdown.exe', '-r -t 5 /c "MicBoost 安装完成，正在重启"', '', SW_HIDE, ewNoWait, ResultCode);
   end;
 end;
