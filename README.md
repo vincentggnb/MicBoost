@@ -1,6 +1,6 @@
 # MicBoost
 
-[![Build & Release](https://github.com/vincentgtbnb/MicBoost/actions/workflows/build.yml/badge.svg)](https://github.com/vincentgtbnb/MicBoost/actions/workflows/build.yml)
+[![Build & Release](https://github.com/vincentggnb/MicBoost/actions/workflows/build.yml/badge.svg)](https://github.com/vincentggnb/MicBoost/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%2F11-blue.svg)](https://www.microsoft.com/windows)
 
@@ -35,7 +35,7 @@
 
 ### 下载安装包（推荐）
 
-前往 [Releases](https://github.com/vincentgtbnb/MicBoost/releases) 下载最新的 `MicBoost-Setup.exe`，双击安装。安装向导为简体中文，可选择安装路径、是否创建桌面快捷方式，并自带卸载器。
+前往 [Releases](https://github.com/vincentggnb/MicBoost/releases) 下载最新的 `MicBoost-Setup.exe`，双击安装。安装向导为简体中文，可选择安装路径、是否创建桌面快捷方式，并自带卸载器。
 
 ### 前提条件
 
@@ -103,6 +103,11 @@ GitHub Actions 会在 push 时自动验证构建；推送 `v*` 标签（如 `v1.
 
 欢迎提交 Issue 和 Pull Request。提交代码前请确保 `dotnet build` 通过。
 
+## 作者
+
+- **vincentggnb** — 项目发起人与需求设计
+- **WorkBuddy** — 程序开发、界面设计与实现
+
 ## 许可证
 
-[MIT License](LICENSE) © 2026 MicBoost contributors
+[MIT License](LICENSE) © 2026 vincentggnb & WorkBuddy

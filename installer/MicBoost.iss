@@ -3,7 +3,7 @@
 
 #define MyAppName "MicBoost"
 #define MyAppVersion "1.3.0"
-#define MyAppPublisher "MicBoost"
+#define MyAppPublisher "vincentggnb & WorkBuddy"
 #define MyAppExeName "MicBoost.exe"
 
 [Setup]
